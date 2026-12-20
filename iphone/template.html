@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOCTURNE">
+<meta name="theme-color" content="#101216">
+<title>NOCTURNE</title>
+<style>
+:root{--accent:#a1c9fd;--bg:#101216;--text:#e8e6df;--glow:4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+body{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:100dvh;
+ padding:env(safe-area-inset-top) 14px calc(86px + env(safe-area-inset-bottom));
+ background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--accent) 9%,var(--bg)),var(--bg) 60%)}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:16px 2px 8px}
+h1{font-size:19px;letter-spacing:.42em;margin:0;color:var(--accent);text-shadow:0 0 calc(var(--glow)*3px) var(--accent);font-weight:600}
+.sub{font-size:10px;letter-spacing:.18em;opacity:.55}
+pre{margin:0;line-height:1.02;white-space:pre;overflow:hidden}
+#cover{font-size:min(2.55vw,11px);text-align:center;color:var(--accent);
+ text-shadow:0 0 calc(var(--glow)*2px) color-mix(in srgb,var(--accent) 65%,transparent);min-height:24em}
+#spectrum{font-size:min(3.4vw,14px);text-align:center;color:var(--accent);height:9.2em;
+ text-shadow:0 0 calc(var(--glow)*2px) color-mix(in srgb,var(--accent) 70%,transparent)}
+#title{text-align:center;font-size:15px;margin:10px 0 2px;word-break:break-word}
+#artist{text-align:center;font-size:11px;opacity:.6;letter-spacing:.14em;min-height:14px}
+#lyricBox{min-height:104px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:8px 4px}
+#lyricNow{font-size:17px;line-height:1.45}
+#lyricNow .done{color:var(--accent)}
+#lyricNext{font-size:12px;opacity:.45;margin-top:6px}
+#lyricFa{direction:rtl;font-size:15px;line-height:1.7;color:var(--accent);opacity:.92;margin-top:5px;min-height:26px;cursor:pointer}
+.commResult{cursor:pointer}
+#lyricFull .faLine{direction:rtl;text-align:right;font-size:13px;color:var(--accent);opacity:.75;line-height:1.7;margin:-4px 0 6px}
+#lyricFull{text-align:left;font-size:14px;line-height:1.9;max-height:46dvh;overflow:auto;padding:4px 8px;display:none}
+#lyricFull .cur{color:var(--accent)}
+#lyricFull div{opacity:.55}#lyricFull div.cur{opacity:1}
+.cursor{animation:blink 1s steps(1) infinite;color:var(--accent)}
+@keyframes blink{50%{opacity:0}}
+.bar{height:26px;display:flex;align-items:center;gap:10px;font-size:11px;opacity:.9}
+input[type=range]{flex:1;accent-color:var(--accent);height:26px}
+.controls{display:flex;justify-content:center;align-items:center;gap:8px;margin:6px 0 2px;flex-wrap:wrap}
+button{background:transparent;color:var(--text);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+ border-radius:8px;padding:10px 13px;font:inherit;font-size:13px;cursor:pointer}
+button:active{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+button.on{color:var(--bg);background:var(--accent)}
+#playBtn{width:66px;height:66px;border-radius:50%;font-size:22px;color:var(--accent);
+ box-shadow:0 0 calc(var(--glow)*4px) color-mix(in srgb,var(--accent) 45%,transparent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.row button{flex:1}
+.view{display:none}.view.active{display:block}
+h2{font-size:12px;letter-spacing:.3em;color:var(--accent);margin:18px 0 10px;font-weight:600}
+.track{display:flex;justify-content:space-between;gap:10px;padding:12px 10px;border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);
+ border-radius:10px;margin:8px 0;cursor:pointer;font-size:13px}
+.track.cur{border-color:var(--accent);color:var(--accent)}
+.track small{opacity:.55}
+textarea,input[type=text]{width:100%;background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);
+ border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:10px;padding:11px;font:inherit;font-size:13px}
+textarea{min-height:150px;line-height:1.6}
+#tapBtn{width:100%;height:96px;font-size:20px;letter-spacing:.3em;color:var(--accent);
+ box-shadow:0 0 calc(var(--glow)*4px) color-mix(in srgb,var(--accent) 40%,transparent)}
+#edLines{max-height:38dvh;overflow:auto;margin:10px 0;font-size:13px;line-height:1.5}
+#edLines div{padding:7px 9px;border-radius:8px;opacity:.55;cursor:pointer}
+#edLines div.sel{opacity:1;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#edLines div.timed{opacity:.9}
+#edLines .tm{color:var(--accent);font-size:11px;margin-right:8px}
+#edLines .w.done{color:var(--accent)}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.themes button{text-align:left;padding:13px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+label{font-size:11px;letter-spacing:.14em;opacity:.75;display:block;margin:14px 0 6px}
+input[type=color]{width:64px;height:40px;border:none;background:none;padding:0;vertical-align:middle}
+.hex{width:110px!important;display:inline-block!important;margin-left:8px;vertical-align:middle}
+.note{font-size:11px;opacity:.55;line-height:1.7}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));
+ background:var(--accent);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:88vw;text-align:center;z-index:9}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+ background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-top:1px solid color-mix(in srgb,var(--accent) 20%,transparent)}
+nav button{flex:1;padding:11px 2px;font-size:11px;letter-spacing:.12em}
+footer{text-align:center;font-size:10px;opacity:.4;padding:22px 0 4px;letter-spacing:.14em}
+</style>
+</head>
+<body>
+<header><h1>NOCTURNE</h1><div class="sub">ASCII · NIGHT</div></header>
+
+<section id="view-player" class="view active">
+  <pre id="cover" aria-label="ASCII album cover"></pre>
+  <pre id="spectrum" aria-hidden="true"></pre>
+  <div id="title">—</div><div id="artist"></div>
+  <div id="lyricBox"><div id="lyricNow"></div><div id="lyricFa" title="tap to edit translation"></div><div id="lyricNext"></div></div>
+  <div id="lyricFull"></div>
+  <div class="bar"><span id="tCur">00:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="tDur">00:00</span></div>
+  <div class="controls">
+    <button id="prevBtn" title="previous">⏮</button>
+    <button id="back30" title="back 30s">−30</button>
+    <button id="back5" title="back 5s">−5</button>
+    <button id="playBtn" title="play / pause">▶</button>
+    <button id="fwd5" title="forward 5s">+5</button>
+    <button id="fwd30" title="forward 30s">+30</button>
+    <button id="nextBtn" title="next">⏭</button>
+  </div>
+  <div class="row">
+    <button id="lyricModeBtn">LYRICS: SYNCED</button>
+    <button id="faBtn" class="on">FA ترجمه</button>
+    <button id="coverBtn">SET COVER IMAGE</button>
+  </div>
+  <div class="bar"><span>VOL</span><input id="vol" type="range" min="0" max="100" value="90"></div>
+</section>
+
+<section id="view-library" class="view">
+  <h2>LIBRARY</h2>
+  <div class="row"><button id="addBtn">＋ ADD MUSIC</button><button id="addLrcBtn">＋ ADD .LRC / .TXT</button></div>
+  <p class="note">Songs you add stay on this device (IndexedDB) — nothing is uploaded.
+  A .lrc with the same name as a song attaches to it. Synced lyrics made here or on Arch
+  are the same enhanced .lrc format, word timings included.</p>
+  <div id="trackList"></div>
+  <h2>COMMUNITY LYRICS · لیریک‌های بقیه</h2>
+  <p class="note">Synced lyrics other people shared. Pick your song first, then tap a
+  result to attach its lyrics to it. Synced something yourself? Share it from the SYNC tab.</p>
+  <div class="row"><input type="text" id="commQ" placeholder="search song or artist…" style="flex:1">
+  <button id="commSearch">SEARCH</button></div>
+  <div id="commList"><p class="note">loading latest…</p></div>
+</section>
+
+<section id="view-editor" class="view">
+  <h2>LYRICS SYNC EDITOR</h2>
+  <div class="row">
+    <button id="modeLine" class="on">[ LINE BY LINE ]</button>
+    <button id="modeWord">[ WORD BY WORD ]</button>
+  </div>
+  <label>LYRICS — one line per row (paste here; no vim, promise)</label>
+  <textarea id="edText" placeholder="paste the lyrics here…"></textarea>
+  <div class="row">
+    <button id="edLoad">LOAD LINES</button>
+    <button id="edImport">IMPORT .TXT / .LRC</button>
+  </div>
+  <div id="edLines"></div>
+  <button id="tapBtn">TAP</button>
+  <div class="row">
+    <button id="edPlay">▶ / ⏸</button>
+    <button id="edUndo">UNDO</button>
+    <button id="edRestart">RESTART TIMINGS</button>
+  </div>
+  <div class="row">
+    <button id="nudgeMinus">LINE −0.10s</button>
+    <button id="nudgePlus">LINE +0.10s</button>
+    <button id="offMinus">OFFSET −0.10</button>
+    <button id="offPlus">OFFSET +0.10</button>
+  </div>
+  <div class="row">
+    <button id="edSave">SAVE TO TRACK</button>
+    <button id="edDownload">DOWNLOAD .LRC</button>
+    <button id="edShare">SHARE TO DATABASE · اشتراک</button>
+  </div>
+  <p class="note" id="edStatus">Play the song, tap on each line (or word). Tap a line above to select it for nudging.</p>
+</section>
+
+<section id="view-themes" class="view">
+  <h2>THEMES</h2>
+  <div class="themes" id="themeGrid"></div>
+  <h2>CUSTOM COLOR</h2>
+  <label>ACCENT</label><input type="color" id="cAccent"><input class="hex" type="text" id="hAccent">
+  <label>BACKGROUND</label><input type="color" id="cBg"><input class="hex" type="text" id="hBg">
+  <label>TEXT</label><input type="color" id="cText"><input class="hex" type="text" id="hText">
+  <label>GLOW</label><input type="range" id="glowRange" min="0" max="10" value="4" style="width:100%">
+  <label>CHARSET</label>
+  <div class="row" id="charsetRow">
+    <button data-cs="BLOCKS">BLOCKS</button><button data-cs="CLASSIC">CLASSIC</button><button data-cs="DOTS">DOTS</button>
+  </div>
+  <h2>THEME CODE — Arch ⇄ iPhone</h2>
+  <input type="text" id="themeCode" placeholder="NOCTURNE1:…">
+  <div class="row"><button id="copyCode">COPY MY CODE</button><button id="importCode">IMPORT CODE</button></div>
+  <p class="note">The same code the Arch version makes (t → c). Paste it here and the exact theme travels with you.</p>
+</section>
+
+<footer>made by Ghost</footer>
+<nav>
+  <button data-view="player" class="on">PLAYER</button>
+  <button data-view="library">LIBRARY</button>
+  <button data-view="editor">SYNC</button>
+  <button data-view="themes">THEMES</button>
+</nav>
+<div id="toast"></div>
+<input type="file" id="fileAudio" accept="audio/*" multiple hidden>
+<input type="file" id="fileLrc" accept=".lrc,.txt,text/plain" hidden>
+<input type="file" id="fileLrcEd" accept=".lrc,.txt,text/plain" hidden>
+<input type="file" id="fileCover" accept="image/*" hidden>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const CHARSETS={BLOCKS:" .:-=+*#%@",CLASSIC:" .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",DOTS:" .·:⁚•●"};
+const THEMES={
+ "GHOST":{accent:"#a1c9fd",bg:"#101216",text:"#e8e6df",glow:4,charset:"BLOCKS"},
+ "BLOOD MOON":{accent:"#c0392b",bg:"#120d0d",text:"#e8ddd8",glow:5,charset:"BLOCKS"},
+ "TERMINAL":{accent:"#7ee787",bg:"#0a0f0a",text:"#d3f8db",glow:4,charset:"CLASSIC"},
+ "VIOLET NIGHT":{accent:"#b392f0",bg:"#100d16",text:"#e6def2",glow:5,charset:"BLOCKS"},
+ "OLD PAPER":{accent:"#d9b380",bg:"#161009",text:"#f0e2c8",glow:2,charset:"CLASSIC"},
+ "MONO":{accent:"#f2f2f2",bg:"#0a0a0a",text:"#e8e8e8",glow:3,charset:"DOTS"}};
+const DEMO_MP3="data:audio/mpeg;base64,__DEMO_MP3__";
+const DEMO_COVER="data:image/png;base64,__DEMO_COVER__";
+const DEMO_LRC=`[ti:Midnight Signal]\n[ar:Night Drive]\n[by:NOCTURNE]\n[00:02.00]we drive where the signal dies\n[00:06.00]and the city forgets our names\n[00:10.00]cold blue light on empty roads\n[00:14.00]no one waits and no one knows\n[00:18.00]keep the engine low and slow\n[00:22.00]let the dashboard ghosts glow\n[00:26.00]if the morning finds us here\n[00:30.00]we were never really near\n`;
+
+let theme=Object.assign({},THEMES.GHOST);
+try{const t=JSON.parse(localStorage.getItem("nocturne-theme")||"null");if(t&&t.accent)theme=t;}catch(e){}
+let tracks=[],cur=-1,lyrics=[],offset=0,lyricMode="synced",coverField=null,coverSeed="";
+let edMode="line",edSel=0,edWord=0,undoStack=[];
+const audio=$("audio");
+try{if(localStorage.getItem("nocturne-fa")==="0"){$("faBtn").classList.remove("on");$("lyricFa").style.display="none";}}catch(e){}
+let actx=null,analyser=null,freq=null;
+
+function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2600);}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
+const fmtLrc=s=>{s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,"0")+":"+(s%60).toFixed(2).padStart(5,"0");};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- theme ---------- */
+function applyTheme(){
+  const r=document.documentElement.style;
+  r.setProperty("--accent",theme.accent);r.setProperty("--bg",theme.bg);
+  r.setProperty("--text",theme.text);r.setProperty("--glow",theme.glow);
+  document.querySelector('meta[name=theme-color]').content=theme.bg;
+  $("cAccent").value=theme.accent;$("hAccent").value=theme.accent;
+  $("cBg").value=theme.bg;$("hBg").value=theme.bg;
+  $("cText").value=theme.text;$("hText").value=theme.text;
+  $("glowRange").value=theme.glow;
+  document.querySelectorAll("#charsetRow button").forEach(b=>b.classList.toggle("on",b.dataset.cs===theme.charset));
+  $("themeCode").value=themeToCode(theme);
+  try{localStorage.setItem("nocturne-theme",JSON.stringify(theme));}catch(e){}
+  renderCover();
+}
+function themeToCode(t){
+  const p=btoa(unescape(encodeURIComponent(JSON.stringify(t)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return "NOCTURNE1:"+p;
+}
+function codeToTheme(code){
+  try{
+    code=(code||"").trim().replace(/^NOCTURNE1:/,"");
+    const pad="=".repeat((-code.length%4+4)%4);
+    const t=JSON.parse(decodeURIComponent(escape(atob(code.replace(/-/g,"+").replace(/_/g,"/")+pad))));
+    for(const k of["accent","bg","text"])if(!/^#[0-9a-fA-F]{6}$/.test(t[k]||""))return null;
+    t.glow=clamp(parseInt(t.glow??4,10)||0,0,10);
+    if(!CHARSETS[t.charset])t.charset="BLOCKS";
+    return t;
+  }catch(e){return null;}
+}
+Object.keys(THEMES).forEach(name=>{
+  const b=document.createElement("button"),t=THEMES[name];
+  b.innerHTML=`<span class="sw" style="background:${t.accent}"></span>${name}`;
+  b.onclick=()=>{theme=Object.assign({},t);applyTheme();toast(name);};
+  $("themeGrid").appendChild(b);
+});
+[["cAccent","hAccent","accent"],["cBg","hBg","bg"],["cText","hText","text"]].forEach(([c,h,k])=>{
+  $(c).addEventListener("input",e=>{theme[k]=e.target.value;applyTheme();});
+  $(h).addEventListener("change",e=>{let v=e.target.value.trim();if(v[0]!=="#")v="#"+v;
+    if(/^#[0-9a-fA-F]{6}$/.test(v)){theme[k]=v;applyTheme();}else toast("hex like #a1c9fd");});
+});
+$("glowRange").addEventListener("input",e=>{theme.glow=+e.target.value;applyTheme();});
+document.querySelectorAll("#charsetRow button").forEach(b=>b.onclick=()=>{theme.charset=b.dataset.cs;applyTheme();});
+$("copyCode").onclick=async()=>{const code=themeToCode(theme);$("themeCode").value=code;
+  try{await navigator.clipboard.writeText(code);toast("theme code copied");}catch(e){$("themeCode").select();toast("copy the code above");}};
+$("importCode").onclick=()=>{const t=codeToTheme($("themeCode").value);
+  if(t){theme=t;applyTheme();toast("theme imported");}else toast("that theme code did not parse");};
+
+/* ---------- cover ASCII (same mapping as Arch) ---------- */
+function fieldToAscii(field,w,h){
+  const chars=CHARSETS[theme.charset]||CHARSETS.BLOCKS;
+  let lo=255,hi=0;for(const v of field){if(v<lo)lo=v;if(v>hi)hi=v;}
+  const span=Math.max(1,hi-lo),out=[];
+  for(let y=0;y<h;y++){let row="";
+    for(let x=0;x<w;x++){let v=(field[y*w+x]-lo)/span;
+      if(v<0.10){row+=" ";continue;}
+      v=Math.pow((v-0.10)/0.90,0.85);
+      row+=chars[clamp(Math.floor(v*chars.length),0,chars.length-1)];}
+    out.push(row);}
+  return out.join("\n");
+}
+function generatedField(seed,w,h){
+  let rnd=0;for(let i=0;i<seed.length;i++)rnd=(rnd*31+seed.charCodeAt(i))>>>0;
+  const f=new Uint8Array(w*h),mx=w*0.72,my=h*0.30,mr=Math.max(2,h*0.20);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    let v=18+Math.floor(30*(1-y/Math.max(1,h)));
+    const s=((x*73856093)^(y*19349663)^rnd)>>>0;
+    if(s%89===0&&y<h*0.7)v=150+(s%80);
+    const d=Math.hypot((x-mx)/2,y-my);
+    if(d<mr)v=225-Math.floor(40*d/mr);else if(d<mr+1.5)v=Math.max(v,110);
+    const peak=h*0.72+Math.sin(x*0.35+(rnd%13))*h*0.05+Math.sin(x*0.11+(rnd%5))*h*0.06;
+    if(y>peak)v=55+Math.floor(35*(y-peak)/Math.max(1,h-peak));
+    f[y*w+x]=clamp(v,0,255);}
+  return f;
+}
+function renderCover(){
+  const w=56,h=24;
+  const field=coverField&&coverField.w===w?coverField.data:generatedField(coverSeed||"nocturne",w,h);
+  $("cover").textContent=fieldToAscii(field,w,h);
+}
+function imageToField(src){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{const w=56,h=24,c=document.createElement("canvas");c.width=w;c.height=h;
+      const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0,w,h);
+      const d=g.getImageData(0,0,w,h).data,f=new Uint8Array(w*h);
+      for(let i=0;i<w*h;i++)f[i]=Math.round(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2]);
+      res({w,h,data:f});};
+    img.onerror=()=>res(null);img.src=src;});
+}
+/* embedded cover: ID3v2 APIC (mp3) */
+async function embeddedCover(blob){
+  try{
+    const buf=new Uint8Array(await blob.slice(0,4*1024*1024).arrayBuffer());
+    if(!(buf[0]===0x49&&buf[1]===0x44&&buf[2]===0x33))return null; // "ID3"
+    const ver=buf[3],size=((buf[6]&0x7f)<<21)|((buf[7]&0x7f)<<14)|((buf[8]&0x7f)<<7)|(buf[9]&0x7f);
+    let p=10;const end=Math.min(buf.length,10+size);
+    while(p+10<=end){
+      const id=String.fromCharCode(buf[p],buf[p+1],buf[p+2],buf[p+3]);
+      if(!/^[A-Z0-9]{4}$/.test(id))break;
+      let sz;if(ver>=4)sz=((buf[p+4]&0x7f)<<21)|((buf[p+5]&0x7f)<<14)|((buf[p+6]&0x7f)<<7)|(buf[p+7]&0x7f);
+      else sz=(buf[p+4]<<24)|(buf[p+5]<<16)|(buf[p+6]<<8)|buf[p+7];
+      if(id==="APIC"&&sz>0){
+        let q=p+10;const enc=buf[q++];let mime="";
+        while(q<p+10+sz&&buf[q]!==0)mime+=String.fromCharCode(buf[q++]);
+        q+=2; // mime NUL + picture type
+        if(enc===1||enc===2){while(q+1<p+10+sz&&!(buf[q]===0&&buf[q+1]===0))q+=2;q+=2;}
+        else{while(q<p+10+sz&&buf[q]!==0)q++;q++;}
+        const img=buf.slice(q,p+10+sz);
+        return URL.createObjectURL(new Blob([img],{type:mime||"image/jpeg"}));
+      }
+      p+=10+sz;
+    }
+  }catch(e){}
+  return null;
+}
+
+/* ---------- lyrics LRC (same format as Arch) ---------- */
+function parseLrc(text){
+  let off=0;const m=/\[offset:\s*([+-]?\d+)\s*\]/i.exec(text||"");
+  if(m)off=parseInt(m[1],10)/1000;
+  const lines=[];
+  for(const raw of (text||"").split(/\r?\n/)){
+    const mm=/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/.exec(raw.trim());if(!mm)continue;
+    const t=+mm[1]*60+parseFloat(mm[2]),body=mm[3].trim(),words=[];
+    const wre=/<(\d+):(\d+(?:\.\d+)?)>([^<]*)/g;let wm;
+    while((wm=wre.exec(body))){const w=wm[3].trim();if(w)words.push({w,time:+wm[1]*60+parseFloat(wm[2])});}
+    const plain=body.replace(/<\d+:\d+(?:\.\d+)?>/g,"").replace(/\s+/g," ").trim();
+    lines.push({time:t,text:plain,words:words.length?words:plain.split(" ").filter(Boolean).map(w=>({w,time:null}))});
+  }
+  lines.sort((a,b)=>(a.time??1e9)-(b.time??1e9));
+  return{lines,offset:off};
+}
+function plainToLines(text){
+  if(/^\[\d+:\d+/.test((text||"").trim()))return parseLrc(text).lines;
+  return (text||"").split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!s.startsWith("#"))
+    .map(s=>({time:null,text:s,words:s.split(/\s+/).map(w=>({w,time:null}))}));
+}
+function formatLrc(lines,off,title,artist){
+  const out=[];if(title)out.push("[ti:"+title+"]");if(artist)out.push("[ar:"+artist+"]");
+  out.push("[by:NOCTURNE]");
+  if(off)out.push("[offset:"+(off>0?"+":"")+Math.round(off*1000)+"]");
+  for(const ln of lines){if(ln.time==null)continue;
+    const words=ln.words||[];
+    const body=words.length&&words.every(w=>w.time!=null)
+      ?words.map(w=>"<"+fmtLrc(w.time)+">"+w.w).join(" "):ln.text;
+    out.push("["+fmtLrc(ln.time)+"]"+body);}
+  return out.join("\n")+"\n";
+}
+function currentLineIdx(t){
+  let idx=-1;for(let i=0;i<lyrics.length;i++){if(lyrics[i].time!=null&&lyrics[i].time+offset<=t)idx=i;else if(lyrics[i].time!=null)break;}
+  return idx;
+}
+
+/* ---------- Persian translation under the English lyrics ---------- */
+let faOn=true;try{faOn=localStorage.getItem("nocturne-fa")!=="0";}catch(e){}
+let faLines=[],faBusy=false,faToken=0,faPending=false;
+const faCache=(()=>{try{return JSON.parse(localStorage.getItem("nocturne-tr-cache")||"{}");}catch(e){return{};}})();
+const faManual=(()=>{try{return JSON.parse(localStorage.getItem("nocturne-tr-manual")||"{}");}catch(e){return{};}})();
+const isFaText=t=>/[\u0600-\u06FF]/.test(t||"");
+function faSave(){
+  try{const keys=Object.keys(faCache);if(keys.length>800)for(const k of keys.slice(0,keys.length-800))delete faCache[k];
+    localStorage.setItem("nocturne-tr-cache",JSON.stringify(faCache));
+    localStorage.setItem("nocturne-tr-manual",JSON.stringify(faManual));}catch(e){}
+}
+function faFor(i){
+  if(!faOn||i<0||!lyrics[i])return"";
+  const t=tracks[cur],key=(t?t.name:"")+"|"+lyrics[i].text;
+  return faManual[key]||faLines[i]||faCache[lyrics[i].text]||"";
+}
+async function trGoogle(texts){
+  const q=texts.join("\n");
+  const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q="+encodeURIComponent(q));
+  if(!r.ok)throw new Error("gtx "+r.status);
+  const d=await r.json();
+  const out=(d[0]||[]).map(seg=>seg[0]||"").join("").split("\n").map(x=>x.trim());
+  if(out.length!==texts.length)throw new Error("line mismatch");
+  return out;
+}
+async function trMyMemory(texts){
+  const out=[];
+  for(const text of texts){
+    const r=await fetch("https://api.mymemory.translated.net/get?langpair=en%7Cfa&q="+encodeURIComponent(text));
+    const d=await r.json();
+    const t=d&&d.responseData&&d.responseData.translatedText;
+    if(!t||/MYMEMORY WARNING/i.test(t))throw new Error("mymemory quota");
+    out.push(t.trim());
+  }
+  return out;
+}
+async function ensureTranslations(){
+  const token=++faToken;
+  faLines=lyrics.map(l=>faCache[l.text]||"");
+  if(!faOn||!lyrics.length){renderLyrics(true);return;}
+  const missing=[];
+  lyrics.forEach((l,i)=>{if(l.text&&!isFaText(l.text)&&!faLines[i])missing.push(i);});
+  renderLyrics(true);
+  if(!missing.length)return;
+  if(faBusy){faPending=true;return;}
+  faBusy=true;
+  try{
+    for(let s=0;s<missing.length;s+=16){
+      if(token!==faToken)return;
+      const idxs=missing.slice(s,s+16),texts=idxs.map(i=>lyrics[i].text);
+      let out=null;
+      try{out=await trGoogle(texts);}catch(e){out=await trMyMemory(texts);}
+      idxs.forEach((li,k)=>{faLines[li]=out[k];faCache[lyrics[li].text]=out[k];});
+      faSave();lastLyricIdx=-2;renderLyrics(true);
+    }
+  }catch(e){
+    if(token===faToken)toast("ترجمه نشد — اینترنت رو چک کن");
+  }finally{faBusy=false;if(faPending){faPending=false;ensureTranslations();}}
+}
+$("faBtn").onclick=()=>{
+  faOn=!faOn;
+  try{localStorage.setItem("nocturne-fa",faOn?"1":"0");}catch(e){}
+  $("faBtn").classList.toggle("on",faOn);
+  $("lyricFa").style.display=faOn?"block":"none";
+  if(faOn)ensureTranslations();else{lastLyricIdx=-2;renderLyrics(true);}
+};
+$("lyricFa").onclick=()=>{
+  const idx=currentLineIdx(audio.currentTime);
+  if(idx<0||!lyrics[idx])return;
+  const t=tracks[cur],key=(t?t.name:"")+"|"+lyrics[idx].text;
+  const v=prompt("معنی فارسی این خط:",faFor(idx));
+  if(v===null)return;
+  if(v.trim())faManual[key]=v.trim();else delete faManual[key];
+  faSave();lastLyricIdx=-2;renderLyrics(true);
+};
+
+let lastLyricIdx=-2,lastWordCount=-1;
+function renderLyrics(force){
+  const t=audio.currentTime,idx=currentLineIdx(t);
+  if(lyricMode==="full"){
+    if(force||idx!==lastLyricIdx){
+      $("lyricFull").innerHTML=lyrics.map((l,i)=>`<div class="${i===idx?"cur":""}">${esc(l.text)||"&nbsp;"}</div>`+(faFor(i)?`<div class="faLine">${esc(faFor(i))}</div>`:"")).join("")
+        ||'<div>no lyrics yet — SYNC tab</div>';
+      const el=$("lyricFull").children[idx];if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+    }
+  }else{
+    const ln=lyrics[idx];
+    let done=0;
+    if(ln&&ln.words&&ln.words.some(w=>w.time!=null))
+      done=ln.words.filter(w=>w.time!=null&&w.time+offset<=t).length;
+    else if(ln&&lyrics[idx+1]&&lyrics[idx+1].time!=null){
+      const span=lyrics[idx+1].time-ln.time,frac=span>0?clamp((t-offset-ln.time)/span,0,1):1;
+      done=Math.floor(frac*(ln.words?ln.words.length:0));}
+    if(force||idx!==lastLyricIdx||done!==lastWordCount){
+      if(!ln){$("lyricNow").innerHTML=lyrics.length?'♪':'<span style="opacity:.5">no lyrics yet — SYNC tab</span>';}
+      else{
+        const words=ln.words&&ln.words.length?ln.words:ln.text.split(" ").map(w=>({w}));
+        $("lyricNow").innerHTML=words.map((w,i)=>i<done?`<span class="done">${esc(w.w)}</span>`:esc(w.w)).join(" ")
+          +(done<words.length?' <span class="cursor">▌</span>':"");
+      }
+      $("lyricFa").textContent=faFor(idx);
+      $("lyricNext").textContent=lyrics[idx+1]?lyrics[idx+1].text:"";
+    }
+    lastWordCount=done;
+  }
+  lastLyricIdx=idx;
+}
+$("lyricModeBtn").onclick=()=>{
+  lyricMode=lyricMode==="synced"?"full":"synced";
+  $("lyricModeBtn").textContent="LYRICS: "+lyricMode.toUpperCase();
+  $("lyricBox").style.display=lyricMode==="synced"?"flex":"none";
+  $("lyricFull").style.display=lyricMode==="full"?"block":"none";
+  lastLyricIdx=-2;renderLyrics(true);
+};
+
+/* ---------- library / IndexedDB ---------- */
+function idb(){return new Promise((res,rej)=>{
+  const r=indexedDB.open("nocturne",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("tracks",{keyPath:"id"});
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbAll(){try{const db=await idb();return await new Promise(res=>{
+  const out=[],q=db.transaction("tracks").objectStore("tracks").openCursor();
+  q.onsuccess=()=>{const c=q.result;if(c){out.push(c.value);c.continue();}else res(out);};
+  q.onerror=()=>res(out);});}catch(e){return[];}}
+async function idbPut(rec){try{const db=await idb();
+  db.transaction("tracks","readwrite").objectStore("tracks").put(rec);}catch(e){}}
+async function idbDel(id){try{const db=await idb();
+  db.transaction("tracks","readwrite").objectStore("tracks").delete(id);}catch(e){}}
+
+const baseName=n=>n.replace(/\.[^.]+$/,"");
+function splitTitle(name){const b=baseName(name),p=b.split(" - ");
+  return p.length>1?{artist:p[0].trim(),title:p.slice(1).join(" - ").trim()}:{artist:"",title:b};}
+function lyricsKey(name){return "nocturne-lrc:"+baseName(name).toLowerCase();}
+
+function renderLibrary(){
+  $("trackList").innerHTML=tracks.map((t,i)=>
+    `<div class="track ${i===cur?"cur":""}" data-i="${i}"><span>${i===cur?"▶ ":""}${esc(t.title)}${t.artist?` <small>· ${esc(t.artist)}</small>`:""}</span>${t.demo?"<small>DEMO</small>":`<small data-del="${i}">✕</small>`}</div>`).join("")
+    ||'<p class="note">empty — add music above.</p>';
+  document.querySelectorAll(".track").forEach(el=>el.onclick=e=>{
+    const del=e.target.dataset&&e.target.dataset.del;
+    if(del!==undefined&&del!==null&&del!==""){removeTrack(+del);return;}
+    selectTrack(+el.dataset.i,true);showView("player");});
+}
+async function removeTrack(i){
+  const t=tracks[i];if(!t||t.demo)return;
+  await idbDel(t.id);tracks.splice(i,1);
+  if(cur===i){cur=-1;audio.pause();audio.removeAttribute("src");}
+  else if(cur>i)cur--;
+  renderLibrary();toast("removed");
+}
+async function selectTrack(i,play){
+  const t=tracks[i];if(!t)return;cur=i;
+  audio.src=t.url;$("title").textContent=t.title;$("artist").textContent=t.artist||"";
+  coverSeed=t.title+t.name;coverField=null;renderCover();
+  let lrc=null;try{lrc=localStorage.getItem(lyricsKey(t.name));}catch(e){}
+  if(!lrc&&t.demo)lrc=DEMO_LRC;
+  const parsed=lrc?parseLrc(lrc):{lines:[],offset:0};
+  lyrics=parsed.lines;offset=parsed.offset;lastLyricIdx=-2;ensureTranslations();
+  $("edText").value=lyrics.map(l=>l.text).join("\n");edSel=0;edWord=0;renderEditor();
+  renderLibrary();
+  if(t.demo){const f=await imageToField(DEMO_COVER);if(f&&cur===i){coverField=f;renderCover();}}
+  else if(t.blob){const src=await embeddedCover(t.blob);
+    if(src){const f=await imageToField(src);if(f&&cur===i){coverField=f;renderCover();}}}
+  if(play)playAudio();
+}
+$("addBtn").onclick=()=>$("fileAudio").click();
+$("fileAudio").onchange=async e=>{
+  for(const file of e.target.files){
+    const rec={id:Date.now()+"-"+Math.random().toString(36).slice(2),name:file.name,blob:file};
+    await idbPut(rec);
+    tracks.push(Object.assign({},rec,splitTitle(file.name),{url:URL.createObjectURL(file)}));
+  }
+  e.target.value="";renderLibrary();
+  if(cur<0&&tracks.length)selectTrack(tracks.length-1,false);
+  toast("added — stays on this device");
+};
+$("addLrcBtn").onclick=()=>$("fileLrc").click();
+$("fileLrc").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const text=await f.text();
+  const match=tracks.findIndex(t=>baseName(t.name).toLowerCase()===baseName(f.name).toLowerCase());
+  const target=match>=0?tracks[match]:tracks[cur];
+  if(!target){toast("add a song first");return;}
+  try{localStorage.setItem(lyricsKey(target.name),text);}catch(err){}
+  if(tracks.indexOf(target)===cur)selectTrack(cur,false);
+  toast("lyrics attached to "+target.title);
+};
+$("coverBtn").onclick=()=>$("fileCover").click();
+$("fileCover").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const f2=await imageToField(URL.createObjectURL(f));
+  if(f2){coverField=f2;renderCover();toast("cover set");}
+};
+
+/* ---------- playback + spectrum ---------- */
+function ensureAnalyser(){
+  if(actx){if(actx.state==="suspended")actx.resume();return;}
+  try{
+    actx=new (window.AudioContext||window.webkitAudioContext)();
+    const src=actx.createMediaElementSource(audio);
+    analyser=actx.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=0.78;
+    freq=new Uint8Array(analyser.frequencyBinCount);
+    src.connect(analyser);analyser.connect(actx.destination);
+  }catch(e){analyser=null;}
+}
+function playAudio(){ensureAnalyser();audio.play().catch(()=>toast("tap play")); }
+$("playBtn").onclick=()=>audio.paused?playAudio():audio.pause();
+$("edPlay").onclick=()=>audio.paused?playAudio():audio.pause();
+audio.addEventListener("play",()=>$("playBtn").textContent="⏸");
+audio.addEventListener("pause",()=>$("playBtn").textContent="▶");
+audio.addEventListener("ended",()=>{if(cur+1<tracks.length)selectTrack(cur+1,true);});
+$("nextBtn").onclick=()=>{if(cur+1<tracks.length)selectTrack(cur+1,true);};
+$("prevBtn").onclick=()=>{if(audio.currentTime>3)audio.currentTime=0;else if(cur>0)selectTrack(cur-1,true);};
+$("back5").onclick=()=>audio.currentTime=Math.max(0,audio.currentTime-5);
+$("fwd5").onclick=()=>audio.currentTime=Math.min(audio.duration||1e9,audio.currentTime+5);
+$("back30").onclick=()=>audio.currentTime=Math.max(0,audio.currentTime-30);
+$("fwd30").onclick=()=>audio.currentTime=Math.min(audio.duration||1e9,audio.currentTime+30);
+$("vol").oninput=e=>audio.volume=e.target.value/100;
+audio.volume=0.9;
+let seeking=false;
+$("seek").addEventListener("input",e=>{seeking=true;
+  if(audio.duration)$("tCur").textContent=fmt(e.target.value/1000*audio.duration);});
+$("seek").addEventListener("change",e=>{if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration;seeking=false;});
+
+const SPEC_CHARS=" ░▒▓█";
+function drawSpectrum(now){
+  const cols=40,rows=9,heights=new Array(cols).fill(0);
+  if(analyser&&!audio.paused){
+    analyser.getByteFrequencyData(freq);
+    for(let c=0;c<cols;c++){
+      const lo=Math.floor(Math.pow(c/cols,1.7)*freq.length*0.72);
+      const hi=Math.max(lo+1,Math.floor(Math.pow((c+1)/cols,1.7)*freq.length*0.72));
+      let m=0;for(let i=lo;i<hi;i++)if(freq[i]>m)m=freq[i];
+      heights[c]=clamp(m/255,0,1);
+    }
+  }else{
+    for(let c=0;c<cols;c++)
+      heights[c]=0.10+0.07*Math.sin(now/900+c*0.55)+0.04*Math.sin(now/370+c*1.3);
+  }
+  let out="";
+  for(let r=rows-1;r>=0;r--){let row="";
+    for(let c=0;c<cols;c++){
+      const frac=clamp(heights[c]*rows-r,0,1);
+      row+=SPEC_CHARS[clamp(Math.round(frac*(SPEC_CHARS.length-1)),0,SPEC_CHARS.length-1)];}
+    out+=row+(r?"\n":"");}
+  $("spectrum").textContent=out;
+}
+let lastFrame=0;
+function loop(now){
+  requestAnimationFrame(loop);
+  if(now-lastFrame<40)return;lastFrame=now;
+  drawSpectrum(now);
+  if(!seeking&&audio.duration)$("seek").value=Math.round(audio.currentTime/audio.duration*1000);
+  $("tCur").textContent=fmt(audio.currentTime);
+  $("tDur").textContent=fmt(audio.duration);
+  renderLyrics(false);
+}
+
+/* ---------- sync editor ---------- */
+function setEdMode(m){edMode=m;edWord=0;
+  $("modeLine").classList.toggle("on",m==="line");
+  $("modeWord").classList.toggle("on",m==="word");renderEditor();}
+$("modeLine").onclick=()=>setEdMode("line");
+$("modeWord").onclick=()=>setEdMode("word");
+function renderEditor(){
+  $("edLines").innerHTML=lyrics.map((l,i)=>{
+    const words=(l.words||[]).map((w,j)=>
+      `<span class="w ${w.time!=null?"done":""}">${esc(w.w)}</span>`).join(" ");
+    return `<div data-i="${i}" class="${i===edSel?"sel":""} ${l.time!=null?"timed":""}"><span class="tm">${l.time!=null?fmtLrc(l.time):"--:--"}</span>${edMode==="word"?words:esc(l.text)}</div>`;
+  }).join("")||'<p class="note">no lines yet — paste lyrics and LOAD LINES.</p>';
+  document.querySelectorAll("#edLines div").forEach(el=>el.onclick=()=>{
+    edSel=+el.dataset.i;edWord=0;renderEditor();});
+  const sel=$("edLines").children[edSel];
+  if(sel)sel.scrollIntoView({block:"nearest"});
+  const ln=lyrics[edSel];
+  $("edStatus").textContent=!ln?"Play the song, tap on each line (or word)."
+    :edMode==="line"?`next tap stamps line ${edSel+1} / ${lyrics.length} · offset ${offset>=0?"+":""}${offset.toFixed(2)}s`
+    :`next tap stamps word ${Math.min(edWord+1,(ln.words||[]).length)} / ${(ln.words||[]).length} of line ${edSel+1} · offset ${offset>=0?"+":""}${offset.toFixed(2)}s`;
+}
+$("edLoad").onclick=()=>{
+  lyrics=plainToLines($("edText").value);offset=0;edSel=0;edWord=0;undoStack=[];ensureTranslations();
+  renderEditor();lastLyricIdx=-2;renderLyrics(true);toast(lyrics.length+" lines loaded");
+};
+$("edImport").onclick=()=>{const i=$("fileLrcEd");i.onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const text=await f.text();
+  if(/^\[\d+:\d+/m.test(text)){const p=parseLrc(text);lyrics=p.lines;offset=p.offset;}
+  else{lyrics=plainToLines(text);offset=0;}
+  $("edText").value=lyrics.map(l=>l.text).join("\n");
+  edSel=0;edWord=0;undoStack=[];renderEditor();lastLyricIdx=-2;renderLyrics(true);
+  toast("imported "+lyrics.length+" lines");
+  };i.click();};
+$("tapBtn").onclick=()=>{
+  const ln=lyrics[edSel];if(!ln){toast("load lines first");return;}
+  const t=Math.max(0,audio.currentTime-offset);
+  undoStack.push(JSON.stringify({lyrics,offset,edSel,edWord}));
+  if(edMode==="line"){
+    ln.time=t;if(ln.words)ln.words.forEach(w=>w.time=null);
+    if(edSel<lyrics.length-1)edSel++;
+  }else{
+    if(!ln.words||!ln.words.length)ln.words=ln.text.split(/\s+/).map(w=>({w,time:null}));
+    if(edWord===0)ln.time=t;
+    ln.words[edWord].time=t;edWord++;
+    if(edWord>=ln.words.length){edWord=0;if(edSel<lyrics.length-1)edSel++;}
+  }
+  renderEditor();lastLyricIdx=-2;renderLyrics(true);
+};
+$("edUndo").onclick=()=>{
+  const s=undoStack.pop();if(!s){toast("nothing to undo");return;}
+  const st=JSON.parse(s);lyrics=st.lyrics;offset=st.offset;edSel=st.edSel;edWord=st.edWord;
+  renderEditor();lastLyricIdx=-2;renderLyrics(true);
+};
+$("edRestart").onclick=()=>{
+  undoStack.push(JSON.stringify({lyrics,offset,edSel,edWord}));
+  lyrics.forEach(l=>{l.time=null;(l.words||[]).forEach(w=>w.time=null);});
+  edSel=0;edWord=0;audio.currentTime=0;renderEditor();lastLyricIdx=-2;renderLyrics(true);
+};
+$("nudgeMinus").onclick=()=>nudge(-0.10);
+$("nudgePlus").onclick=()=>nudge(0.10);
+function nudge(d){const ln=lyrics[edSel];if(!ln||ln.time==null){toast("line not timed yet");return;}
+  ln.time=Math.max(0,ln.time+d);
+  (ln.words||[]).forEach(w=>{if(w.time!=null)w.time=Math.max(0,w.time+d);});
+  renderEditor();lastLyricIdx=-2;renderLyrics(true);}
+$("offMinus").onclick=()=>{offset=Math.round((offset-0.10)*100)/100;renderEditor();lastLyricIdx=-2;renderLyrics(true);};
+$("offPlus").onclick=()=>{offset=Math.round((offset+0.10)*100)/100;renderEditor();lastLyricIdx=-2;renderLyrics(true);};
+$("edSave").onclick=()=>{
+  const t=tracks[cur];if(!t){toast("no track selected");return;}
+  const lrc=formatLrc(lyrics,offset,t.title,t.artist);
+  try{localStorage.setItem(lyricsKey(t.name),lrc);}catch(e){}
+  toast("saved to "+t.title);lastLyricIdx=-2;renderLyrics(true);
+};
+$("edDownload").onclick=()=>{
+  const t=tracks[cur]||{title:"nocturne",artist:"",name:"nocturne.mp3"};
+  const blob=new Blob([formatLrc(lyrics,offset,t.title,t.artist)],{type:"text/plain"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=baseName(t.name)+".lrc";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+};
+
+
+/* ---------- community lyrics database ---------- */
+const COMM_API="https://nocturne-lyrics.yassin86-khafaje.workers.dev";
+async function commLoad(q){
+  const list=$("commList");
+  list.innerHTML='<p class="note">loading…</p>';
+  try{
+    const r=await fetch(COMM_API+"/api/lyrics"+(q?"?q="+encodeURIComponent(q):""));
+    const d=await r.json();
+    const rows=d.results||[];
+    list.innerHTML=rows.map(x=>
+      `<div class="track commResult" data-id="${x.id}"><span>${esc(x.title)}${x.artist?` <small>· ${esc(x.artist)}</small>`:""}</span><small>${x.lines} lines · ↓${x.downloads}</small></div>`
+    ).join("")||'<p class="note">nothing found — sync it yourself and share it.</p>';
+    list.querySelectorAll(".commResult").forEach(el=>el.onclick=()=>commApply(+el.dataset.id));
+  }catch(e){list.innerHTML='<p class="note">database unreachable — check internet.</p>';}
+}
+async function commApply(id){
+  const t=tracks[cur];
+  if(!t){toast("اول آهنگت رو انتخاب کن");return;}
+  try{
+    const r=await fetch(COMM_API+"/api/lyrics/"+id);
+    const d=await r.json();
+    if(!d.lrc)throw new Error("no lrc");
+    let backedUp=false;
+    try{
+      const old=localStorage.getItem(lyricsKey(t.name));
+      if(old&&old.trim()&&old!==d.lrc){
+        // Never silently destroy lyrics the user synced themselves.
+        if(/^\[\d+:\d+/m.test(old)&&!confirm("این آهنگ از قبل لیریک سینک‌شده داره. با لیریک دیتابیس جایگزین بشه؟ (قبلی بکاپ می‌شه)"))return;
+        localStorage.setItem(lyricsKey(t.name)+":backup",old);backedUp=true;
+      }
+      localStorage.setItem(lyricsKey(t.name),d.lrc);
+    }catch(e){}
+    const parsed=parseLrc(d.lrc);lyrics=parsed.lines;offset=parsed.offset;
+    $("edText").value=lyrics.map(l=>l.text).join("\n");
+    edSel=0;edWord=0;renderEditor();lastLyricIdx=-2;ensureTranslations();
+    toast("لیریک «"+d.title+"» روی آهنگت نشست"+(backedUp?"؛ قبلی بکاپ شد":""));
+    showView("player");
+  }catch(e){toast("نشد — اینترنت رو چک کن");}
+}
+$("commSearch").onclick=()=>commLoad($("commQ").value.trim());
+$("commQ").addEventListener("keydown",e=>{if(e.key==="Enter")commLoad($("commQ").value.trim());});
+$("edShare").onclick=async()=>{
+  const t=tracks[cur];if(!t){toast("no track selected");return;}
+  const timed=lyrics.filter(l=>l.time!=null).length;
+  if(timed<3){toast("اول حداقل ۳ خط رو سینک کن");return;}
+  const lrc=formatLrc(lyrics,offset,t.title,t.artist);
+  try{localStorage.setItem(lyricsKey(t.name),lrc);}catch(e){}
+  try{
+    const r=await fetch(COMM_API+"/api/lyrics",{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({title:t.title,artist:t.artist||"",lrc})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||r.status);
+    toast(d.duplicate?"این لیریک از قبل تو دیتابیس هست":"رفت تو دیتابیس — بقیه هم می‌تونن استفاده کنن 🌙");
+  }catch(e){toast("اشتراک نشد — اینترنت رو چک کن");}
+};
+
+/* ---------- nav / boot ---------- */
+function showView(v){
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
+  window.scrollTo(0,0);
+  if(v==="library")commLoad($("commQ").value.trim());
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+document.addEventListener("keydown",e=>{
+  if(/TEXTAREA|INPUT/.test(document.activeElement.tagName))return;
+  if(e.code==="Space"){e.preventDefault();
+    if($("view-editor").classList.contains("active"))$("tapBtn").click();
+    else audio.paused?playAudio():audio.pause();}
+  if(e.key==="l")$("lyricModeBtn").click();
+});
+(async function boot(){
+  applyTheme();
+  tracks=[{id:"demo",name:"Midnight Signal - Night Drive.mp3",title:"Midnight Signal",
+           artist:"Night Drive",url:DEMO_MP3,demo:true}];
+  const saved=await idbAll();
+  saved.sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  for(const r of saved)tracks.push(Object.assign({},r,splitTitle(r.name),
+    {url:URL.createObjectURL(r.blob)}));
+  await selectTrack(0,false);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
