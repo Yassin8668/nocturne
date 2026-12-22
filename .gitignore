@@ -1,3 +1,11 @@
 __pycache__/
 *.pyc
 iphone/NOCTURNE-iPhone.html
+
+*.apk
+*.keystore
+local.properties
+android/build/
+native-compose/**/build/
+**/heather.m4a
+.gradle/
